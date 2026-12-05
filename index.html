@@ -412,9 +412,10 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();IP=e;if(!ISD)insta
 addEventListener('appinstalled',()=>{IP=null;ISD=1;const d=$('#ib');if(d)d.remove()});
 function installShortcut(){if(STAND||ISD)return;const old=$('#ib');if(old)old.remove();
  const ios=IOS&&!STAND,can=!!IP;
- const how=ios?iosHow():can?'<small>ثبّت التطبيق على شاشتك للوصول السريع وتوصلك الإشعارات.</small>':'<small>افتح قايمة المتصفح (⋮) واختار "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".</small>';
- const d=document.createElement('div');d.id='ib';d.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:50;max-height:62vh;overflow:auto;background:#fff;color:#000;border:2px solid var(--a);border-radius:14px;padding:12px;box-shadow:0 4px 20px #0006';
- d.innerHTML='<b>خلّي التطبيق شورت كات على جهازك</b><br>'+how+(can?'<button class="big" id="ibi">إضافة شورت كات</button>':'')+'<div style="text-align:center"><button class="ln" id="ibx">مش دلوقتي</button></div>';document.body.append(d);
+ const how=ios?iosHow():can?'<p>تقدر تضيفه كشورت كات على شاشتك عشان يفتح زي أي تطبيق وتوصلك الإشعارات.</p>':'<p>افتح قايمة المتصفح (⋮) واختار "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".</p>';
+ const d=document.createElement('div');d.id='ib';d.style.cssText='position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:60;padding:16px';
+ d.innerHTML=`<div class="card" style="width:100%;max-width:420px;margin:0;text-align:center;background:#fffdf8;color:#2b1d0e;border-radius:14px"><h2 style="color:#000">شورت كات للموقع</h2>${how}${can?'<button class="big" id="ibi">إضافة شورت كات دلوقتي</button>':''}<div style="margin-top:6px"><button class="ln" id="ibx">مش دلوقتي</button></div></div>`;
+ document.body.append(d);
  if(can)$('#ibi').onclick=async()=>{try{d.remove();await IP.prompt();const c=await IP.userChoice;IP=null;if(c&&c.outcome=='accepted'){ISD=1;tt('اتضاف التطبيق شورت كات على جهازك ✓')}}catch(x){IP=null}};
  $('#ibx').onclick=()=>{ISD=1;d.remove()}}
 const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
