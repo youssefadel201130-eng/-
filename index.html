@@ -407,8 +407,16 @@ function showVerse(){const v=dverse();if(!v)return tt('الآيات مش متح�
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const STAND=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
 const iosHow=()=>`<ol style="padding-inline-start:22px;line-height:1.9;margin:6px 0"><li>افتح اللينك في <b>Safari</b></li><li>دوس على زر المشاركة <b>⬆</b></li><li>اختار <b>إضافة إلى الشاشة الرئيسية</b></li><li>دوس <b>إضافة</b></li><li>افتح التطبيق من <b>أيقونته</b> على الشاشة الرئيسية، وادخل برقم تليفونك تاني</li></ol>`;
-function iosBanner(){if(!IOS||STAND||S.ib||$('#ib'))return;const d=document.createElement('div');d.id='ib';d.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:50;max-height:62vh;overflow:auto;background:#fff;color:#000;border:2px solid var(--a);border-radius:14px;padding:12px;box-shadow:0 4px 20px #0006';
- d.innerHTML='<b>ثبّت التطبيق على الآيفون</b><br><small>عشان توصلك التنبيهات ويفتح زي أي تطبيق:</small>'+iosHow()+'<button class="ln" id="ibx">تمام، مش دلوقتي</button>';document.body.append(d);$('#ibx').onclick=()=>{S.ib=1;save();d.remove()}}
+let IP=null,ISD=0;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();IP=e;if(!ISD)installShortcut()});
+addEventListener('appinstalled',()=>{IP=null;ISD=1;const d=$('#ib');if(d)d.remove()});
+function installShortcut(){if(STAND||ISD)return;const old=$('#ib');if(old)old.remove();
+ const ios=IOS&&!STAND,can=!!IP;
+ const how=ios?iosHow():can?'<small>ثبّت التطبيق على شاشتك للوصول السريع وتوصلك الإشعارات.</small>':'<small>افتح قايمة المتصفح (⋮) واختار "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".</small>';
+ const d=document.createElement('div');d.id='ib';d.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:50;max-height:62vh;overflow:auto;background:#fff;color:#000;border:2px solid var(--a);border-radius:14px;padding:12px;box-shadow:0 4px 20px #0006';
+ d.innerHTML='<b>خلّي التطبيق شورت كات على جهازك</b><br>'+how+(can?'<button class="big" id="ibi">إضافة شورت كات</button>':'')+'<div style="text-align:center"><button class="ln" id="ibx">مش دلوقتي</button></div>';document.body.append(d);
+ if(can)$('#ibi').onclick=async()=>{try{d.remove();await IP.prompt();const c=await IP.userChoice;IP=null;if(c&&c.outcome=='accepted'){ISD=1;tt('اتضاف التطبيق شورت كات على جهازك ✓')}}catch(x){IP=null}};
+ $('#ibx').onclick=()=>{ISD=1;d.remove()}}
 const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const b64u=s=>{const p=(s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'),r=atob(p),o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o};
 const vtz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Africa/Cairo'}catch(x){return 'Africa/Cairo'}};
@@ -437,7 +445,7 @@ async function askNotif(){try{if(!pushOK()||!navigator.onLine||(IOS&&!STAND))ret
 const vcard=()=>{if(!S.me&&!S.sup)return '';if(IOS&&!STAND)return `<div class="card"><h2>آية اليوم</h2><button class="ln" onclick="showVerse()">اقرأ آية النهاردة</button><hr><b>عشان توصلك التنبيهات على الآيفون لازم تثبّت التطبيق:</b>${iosHow()}</div>`;const P=S.pv||{},ok=pushOK(),den=ok&&Notification.permission=='denied',on=!!(P.on&&ok&&Notification.permission=='granted');
  return `<div class="card"><h2>آية اليوم</h2><p><small>كل يوم آية مختلفة ليك، وتوصلك في تنبيه برة التطبيق.</small></p><button class="ln" onclick="showVerse()">اقرأ آية النهاردة</button>`+
  (ok?`<hr><label>وقت التنبيه كل يوم</label><input id="vt" type="time" value="${e(P.t||'08:00')}" onchange="vTime(this.value)">${den?'<p><small>الإشعارات مقفولة للتطبيق، فعّلها من إعدادات الموبايل ثم ارجع هنا.</small></p>':''}<button class="big" onclick="${on?'vOff()':'vOn()'}">${on?'إيقاف الإشعارات':'تشغيل الإشعارات'}</button>${on?'<div style="text-align:center"><button class="ln" onclick="vTest()">ابعتلي تنبيه تجريبي</button></div>':''}`:(IOS?'<p><small>التنبيهات محتاجة iOS 16.4 أو أحدث. حدّث الآيفون وجرّب تاني.</small></p>':'<p><small>المتصفح ده مش بيدعم التنبيهات. افتح التطبيق من كروم على أندرويد.</small></p>'))+`</div>`};
-async function vInit(){iosBanner();if(/[?&]verse=1/.test(location.search)){history.replaceState(null,'',location.pathname);setTimeout(showVerse,400)}
+async function vInit(){installShortcut();setTimeout(installShortcut,1500);if(/[?&]verse=1/.test(location.search)){history.replaceState(null,'',location.pathname);setTimeout(showVerse,400)}
  if(/[?&]notice=1/.test(location.search)){history.replaceState(null,'',location.pathname);if(S.me||S.sup){pg='n';r()}}
  if(!pushOK())return;navigator.serviceWorker.addEventListener('message',m=>{if(m.data&&m.data.t=='verse')showVerse();if(m.data&&m.data.t=='notice'&&(S.me||S.sup)){pg='n';r()}});
  askNotif();
