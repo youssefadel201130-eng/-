@@ -429,12 +429,19 @@ async function vTime(t){if(!/^\d\d:\d\d$/.test(t||''))return;S.pv={...(S.pv||{})
  if(S.pv.on){try{await vSub();tt('اتغيّر وقت التنبيه ✓')}catch(x){tt('الوقت اتحفظ وهيتحدّث لما النت يرجع')}}}
 async function vTest(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(!sub)return tt('فعّل التنبيه الأول');
  await vSub();await rpc('push_test',{p_endpoint:sub.endpoint});tt('هيوصلك تنبيه تجريبي خلال دقيقة تقريباً')}catch(x){tt('حصلت مشكلة: '+(x&&x.message||x))}}
+async function askNotif(){try{if(!pushOK()||!navigator.onLine||(IOS&&!STAND))return;
+ if(Notification.permission=='granted'){if(!(S.pv&&S.pv.on)){try{await vSub();S.pv={...(S.pv||{}),on:1};save()}catch(x){}}return}
+ if(Notification.permission!='default')return;
+ if((await Notification.requestPermission())!='granted')return;
+ await vSub();S.pv={...(S.pv||{}),on:1};save();r()}catch(x){}}
 const vcard=()=>{if(!S.me&&!S.sup)return '';if(IOS&&!STAND)return `<div class="card"><h2>آية اليوم</h2><button class="ln" onclick="showVerse()">اقرأ آية النهاردة</button><hr><b>عشان توصلك التنبيهات على الآيفون لازم تثبّت التطبيق:</b>${iosHow()}</div>`;const P=S.pv||{},ok=pushOK(),den=ok&&Notification.permission=='denied',on=!!(P.on&&ok&&Notification.permission=='granted');
  return `<div class="card"><h2>آية اليوم</h2><p><small>كل يوم آية مختلفة ليك، وتوصلك في تنبيه برة التطبيق.</small></p><button class="ln" onclick="showVerse()">اقرأ آية النهاردة</button>`+
  (ok?`<hr><label>وقت التنبيه كل يوم</label><input id="vt" type="time" value="${e(P.t||'08:00')}" onchange="vTime(this.value)">${den?'<p><small>الإشعارات مقفولة للتطبيق، فعّلها من إعدادات الموبايل ثم ارجع هنا.</small></p>':''}<button class="big" onclick="${on?'vOff()':'vOn()'}">${on?'إيقاف الإشعارات':'تشغيل الإشعارات'}</button>${on?'<div style="text-align:center"><button class="ln" onclick="vTest()">ابعتلي تنبيه تجريبي</button></div>':''}`:(IOS?'<p><small>التنبيهات محتاجة iOS 16.4 أو أحدث. حدّث الآيفون وجرّب تاني.</small></p>':'<p><small>المتصفح ده مش بيدعم التنبيهات. افتح التطبيق من كروم على أندرويد.</small></p>'))+`</div>`};
 async function vInit(){iosBanner();if(/[?&]verse=1/.test(location.search)){history.replaceState(null,'',location.pathname);setTimeout(showVerse,400)}
  if(/[?&]notice=1/.test(location.search)){history.replaceState(null,'',location.pathname);if(S.me||S.sup){pg='n';r()}}
  if(!pushOK())return;navigator.serviceWorker.addEventListener('message',m=>{if(m.data&&m.data.t=='verse')showVerse();if(m.data&&m.data.t=='notice'&&(S.me||S.sup)){pg='n';r()}});
+ askNotif();
+ if(Notification.permission=='default'){const once=()=>{document.removeEventListener('pointerdown',once);document.removeEventListener('keydown',once);askNotif()};document.addEventListener('pointerdown',once,{passive:true});document.addEventListener('keydown',once,{passive:true})}
  const P=S.pv;if(!P||!P.on)return;if(Notification.permission!='granted'){S.pv.on=0;save();return}
  try{if(navigator.onLine)await vSub()}catch(x){}}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
